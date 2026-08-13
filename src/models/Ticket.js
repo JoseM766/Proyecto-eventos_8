@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
-
-const TICKET_STATUSES = ["pending", "confirmed", "cancelled"];
+import { TICKET_STATUSES } from "../constants/ticket-statuses.js";
 
 const ticketSchema = new mongoose.Schema(
   {
@@ -11,10 +10,8 @@ const ticketSchema = new mongoose.Schema(
     reservationCode: { type: String, required: true, unique: true },
     cancelledAt: { type: Date, default: null },
   },
-  { timestamps: true } // agrega createdAt y updatedAt automáticamente
+  { timestamps: true }
 );
-
-export { TICKET_STATUSES };
 
 const Ticket = mongoose.model("Ticket", ticketSchema);
 export default Ticket;

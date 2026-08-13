@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import * as eventsRepository from "../repositories/events.repository.js";
-import { EVENT_STATUSES } from "../models/Event.js";
+import { EVENT_STATUSES } from "../constants/event-statuses.js";
 import {
   hasRequiredEventFields,
   isValidCapacity,

@@ -1,27 +1,7 @@
 import * as eventsService from "../services/events.service.js";
+import { toEventDTO } from "../dto/event.dto.js";
 
-const ERROR_STATUS_MAP = {
-  MISSING_FIELDS: 400,
-  INVALID_CAPACITY: 400,
-  INVALID_PRICE: 400,
-  PAST_DATE: 400,
-  INVALID_STATUS: 400,
-  INVALID_STATUS_TRANSITION: 400,
-  EVENT_CANCELLED: 400,
-  EVENT_NOT_FOUND: 404,
-  FORBIDDEN: 403,
-};
-
-const handleServiceError = (error, res) => {
-  const statusCode = ERROR_STATUS_MAP[error.code];
-  if (statusCode) {
-    return res.status(statusCode).json({ status: "error", message: error.message });
-  }
-  console.error(error);
-  return res.status(500).json({ status: "error", message: "Error interno del servidor" });
-};
-
-export const createEvent = async (req, res) => {
+export const createEvent = async (req, res, next) => {
   try {
     const { title, description, category, date, location, capacity, price } = req.body;
 
@@ -36,13 +16,13 @@ export const createEvent = async (req, res) => {
       organizerId: req.user.id,
     });
 
-    res.status(201).json({ status: "success", payload: newEvent });
+    res.status(201).json({ status: "success", payload: toEventDTO(newEvent) });
   } catch (error) {
-    handleServiceError(error, res);
+    next(error);
   }
 };
 
-export const getEvents = async (req, res) => {
+export const getEvents = async (req, res, next) => {
   try {
     const { status, category, location, dateFrom, dateTo, page, limit, sort } = req.query;
 
@@ -57,23 +37,30 @@ export const getEvents = async (req, res) => {
       sort,
     });
 
-    res.status(200).json({ status: "success", ...result });
+    res.status(200).json({
+      status: "success",
+      data: result.data.map(toEventDTO),
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+      totalPages: result.totalPages,
+    });
   } catch (error) {
-    handleServiceError(error, res);
+    next(error);
   }
 };
 
-export const getEventById = async (req, res) => {
+export const getEventById = async (req, res, next) => {
   try {
     const { id } = req.params;
     const event = await eventsService.getEventById(id);
-    res.status(200).json({ status: "success", payload: event });
+    res.status(200).json({ status: "success", payload: toEventDTO(event) });
   } catch (error) {
-    handleServiceError(error, res);
+    next(error);
   }
 };
 
-export const updateEvent = async (req, res) => {
+export const updateEvent = async (req, res, next) => {
   try {
     const { id } = req.params;
 
@@ -83,13 +70,13 @@ export const updateEvent = async (req, res) => {
       currentUser: req.user,
     });
 
-    res.status(200).json({ status: "success", payload: updatedEvent });
+    res.status(200).json({ status: "success", payload: toEventDTO(updatedEvent) });
   } catch (error) {
-    handleServiceError(error, res);
+    next(error);
   }
 };
 
-export const updateEventStatus = async (req, res) => {
+export const updateEventStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -100,8 +87,8 @@ export const updateEventStatus = async (req, res) => {
       currentUser: req.user,
     });
 
-    res.status(200).json({ status: "success", payload: updatedEvent });
+    res.status(200).json({ status: "success", payload: toEventDTO(updatedEvent) });
   } catch (error) {
-    handleServiceError(error, res);
+    next(error);
   }
 };

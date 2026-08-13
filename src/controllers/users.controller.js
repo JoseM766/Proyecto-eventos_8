@@ -1,18 +1,11 @@
 import * as usersRepository from "../repositories/users.repository.js";
+import { toUserDTO } from "../dto/user.dto.js";
 
-export const listUsers = async (req, res) => {
+export const listUsers = async (req, res, next) => {
   try {
     const users = await usersRepository.findAllUsers();
-    const payload = users.map(({ _id, first_name, last_name, email, role }) => ({
-      id: _id,
-      first_name,
-      last_name,
-      email,
-      role,
-    }));
-    res.status(200).json({ status: "success", payload });
+    res.status(200).json({ status: "success", payload: users.map(toUserDTO) });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ status: "error", message: "Error al obtener los usuarios" });
+    next(error);
   }
 };

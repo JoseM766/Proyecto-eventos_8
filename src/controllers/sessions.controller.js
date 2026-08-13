@@ -1,12 +1,8 @@
 import { generateToken } from "../utils/jwt.js";
+import { toUserDTO, toCurrentUserDTO } from "../dto/user.dto.js";
 
 export const register = (req, res) => {
-  const { _id, first_name, last_name, email, role } = req.user;
-
-  res.status(201).json({
-    status: "success",
-    payload: { id: _id, first_name, last_name, email, role },
-  });
+  res.status(201).json({ status: "success", payload: toUserDTO(req.user) });
 };
 
 export const login = (req, res) => {
@@ -25,8 +21,7 @@ export const login = (req, res) => {
 };
 
 export const current = (req, res) => {
-  const { id, email, role } = req.user;
-  res.status(200).json({ status: "success", payload: { id, email, role } });
+  res.status(200).json({ status: "success", payload: toCurrentUserDTO(req.user) });
 };
 
 export const logout = (req, res) => {
